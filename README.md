@@ -1,5 +1,10 @@
 # DeepSeek-V4-Flash-0731 on 4× RTX PRO 6000 Blackwell (SM120) — SGLang recipe
 
+> [!NOTE]
+> **Superseded:** This repository documented our July 2026 patched SGLang setup for **DeepSeek-V4-Flash-0731**.
+> For the December **DeepSeek-V4.1-Flash-1214** checkpoint, we replaced SGLang with a native Rust + Blackwell SM120 (`sm_120a`) inference engine supporting 2–16 PCIe GPUs, full 1M context, `C=8192` serving, `CacheSlide`, and `O_DIRECT` `KvPark`:
+> **[`ombori/deepseek-v4.1-flash-1214-rust-blackwell`](https://github.com/ombori/deepseek-v4.1-flash-1214-rust-blackwell)**
+
 This is the config we run in production: [DeepSeek-V4-Flash-0731](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731) (284B MoE / 13B active, native FP4+FP8, 1M context) on four RTX PRO 6000 Blackwell cards. TP4, DP4 attention, EP4, DSPARK speculative decoding at draft depth 7 with the shipped SPS cost table and compact ragged verify, fp8 KV cache.
 
 Stock sglang v0.5.16 can't serve this. DSPARK crash-loops at warmup on SM120, several verify and tool-call-streaming bugs bite under real traffic, and the checkpoint's default speculative draft depth silently corrupted output until we root-caused it to an SM120 allocation bug (it also affects upstream `main`; fixed in this patch set, details below). This repo has the patch set, the image build, the serving config, the measured numbers, and the failure boundaries we mapped so you don't have to.
